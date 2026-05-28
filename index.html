@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>dataDog - Catálogos con Propósito</title>
+    <meta name="description" content="Catálogos digitales autogestionables desde Google Sheets que impulsan tu negocio y alimentan a 18 perritos en Quito.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* === VARIABLES Y RESET === */
+        :root {
+            --primary: #FF6B35;   /* Naranja */
+            --secondary: #004E89; /* Azul */
+            --accent: #FFD23F;    /* Amarillo */
+            --bg: #F8F9FB;
+            --text: #1A202C;
+            --text-light: #4A5568;
+            --white: #FFFFFF;
+            
+            /* Glassmorphism Settings */
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-shadow: 0 8px 32px rgba(0, 78, 137, 0.08);
+            --blur: 16px;
+            
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: #f0f4f8; /* Un gris/azul muy suave de base */
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Orbe Azul (como en tu imagen) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 20%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, #004E89 0%, transparent 70%);
+            opacity: 0.15; /* Muy suave para no marear */
+            filter: blur(80px);
+            z-index: -1;
+            border-radius: 50%;
+            animation: moveBlob 20s infinite alternate;
+        }
+
+        /* Orbe Naranja (para contraste cálido) */
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -10%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, #FF6B35 0%, transparent 70%);
+            opacity: 0.10;
+            filter: blur(100px);
+            z-index: -1;
+            border-radius: 50%;
+            animation: moveBlob 25s infinite alternate-reverse;
+        }
+
+@keyframes moveBlob {
+    from { transform: translate(0, 0); }
+    to { transform: translate(50px, 50px); }
+}
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+        button { cursor: pointer; font-family: inherit; border: none; }
+
+        /* === HEADER === */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+        .logo img { height: 48px; width: auto; }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        .nav-links a {
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+        .nav-links a:hover { color: var(--primary); }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-primary:hover {
+            background: #E55A2B;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,107,53,0.35);
+        }
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--white);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .btn-secondary:hover { background: #003A6B; transform: translateY(-2px); }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        .btn-outline:hover { background: var(--secondary); color: var(--white); }
+
+        .mobile-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+        .mobile-toggle span { width: 26px; height: 3px; background: var(--secondary); border-radius: 2px; }
+
+        /* === GLASSMORPHISM BASE === */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--glass-shadow);
+            padding: 1.5rem;
+            transition: var(--transition);
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,78,137,0.12);
+        }
+
+        /* === HERO === */
+        #hero {
+            margin-top: 80px;
+            padding: 4rem 1.5rem;
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hero-container {
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+        .hero-content h1 {
+            font-size: 2.8rem;
+            line-height: 1.15;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+        .hero-content h1 span { color: var(--primary); }
+        .hero-content p {
+            font-size: 1.15rem;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+        }
+        .hero-features {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .feature-icon svg {
+            width: 100%; height: 100%;
+            stroke: var(--secondary);
+            stroke-width: 1.8;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .feature-text strong { display: block; font-weight: 600; color: var(--secondary); }
+        .feature-text span { font-size: 0.9rem; color: var(--text-light); }
+
+        /* Terminal Futurista */
+        .terminal-wrapper {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .terminal-header {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .terminal-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot-red { background: #FF5F56; }
+        .dot-yellow { background: #FFBD2E; }
+        .dot-green { background: #27C93F; }
+        .terminal-body {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--secondary);
+            min-height: 180px;
+        }
+        .terminal-line { margin-bottom: 0.5rem; opacity: 0; animation: fadeIn 0.4s forwards; }
+        .terminal-line.success { color: var(--primary); font-weight: 600; }
+        .terminal-line.info { color: var(--secondary); }
+        .terminal-line.warn { color: #D69E2E; }
+        .cursor {
+            display: inline-block; width: 8px; height: 1.2em;
+            background: var(--primary);
+            animation: blink 1s infinite;
+            vertical-align: text-bottom;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        /* === STATS === */
+        .stats {
+            padding: 3rem 1.5rem;
+            background: var(--secondary);
+            color: var(--white);
+            text-align: center;
+            margin: 2rem 0;
+        }
+        .stats-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+        }
+        .stat-item h3 { font-size: 2.2rem; color: var(--accent); margin-bottom: 0.25rem; }
+        .stat-item p { font-size: 0.95rem; opacity: 0.9; }
+
+        /* === SECCIONES === */
+        section { padding: 4rem 1.5rem; }
+        .section-header { text-align: center; margin-bottom: 2.5rem; }
+        .section-header h2 { font-size: 2.2rem; color: var(--secondary); margin-bottom: 0.5rem; }
+        .section-header p { color: var(--text-light); max-width: 600px; margin: 0 auto; }
+
+        /* === HISTORIA TEASER === */
+        #historia { max-width: 800px; margin: 0 auto; }
+        .historia-card { text-align: center; padding: 2.5rem; }
+        .historia-text { font-size: 1.05rem; color: var(--text-light); margin-bottom: 2rem; }
+        .historia-author { font-weight: 600; color: var(--primary); margin-bottom: 1.5rem; display: block; }
+
+        /* === PLANES === */
+        #planes { background: transparent; }
+        .planes-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65); /* Más transparente */
+            backdrop-filter: blur(16px); /* El desenfoque fuerte */
+            -webkit-backdrop-filter: blur(16px);
+            
+            /* ESTO ES CLAVE PARA EL EFECTO DE TU IMAGEN: */
+            border: 1px solid rgba(255, 255, 255, 0.8); 
+            border-top: 1px solid rgba(255, 255, 255, 0.95); /* Borde superior más brillante (luz) */
+            border-left: 1px solid rgba(255, 255, 255, 0.95); /* Borde izquierdo más brillante */
+            
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1); /* Sombra suave azulada */
+        }
+        .plan-badge {
+            position: absolute;
+            top: 12px; right: -30px;
+            background: var(--accent);
+            color: var(--secondary);
+            padding: 0.3rem 2.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transform: rotate(45deg);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .plan-card.featured { border: 2px solid var(--primary); }
+        
+        .plan-title { font-size: 1.25rem; font-weight: 700; color: var(--secondary); margin-bottom: 0.5rem; }
+        .plan-price { font-weight: 600; color: var(--primary); margin-bottom: 0.5rem; }
+        .plan-impact { font-size: 0.85rem; color: var(--text-light); margin-bottom: 1rem; font-style: italic; }
+        .plan-desc { font-size: 0.9rem; color: var(--text-light); margin-bottom: 1rem; flex-grow: 1; }
+        .plan-footer { margin-top: auto; display: flex; flex-direction: column; gap: 0.75rem; }
+        
+        .plan-features-preview {
+            font-size: 0.85rem; color: var(--text-light); margin-bottom: 1rem;
+            padding-bottom: 1rem; border-bottom: 1px dashed rgba(0,0,0,0.1);
+        }
+
+        /* === PERRITOS === */
+        .perritos-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+        .perrito-card {
+            padding: 0; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+        .perrito-img { width: 100%; height: 180px; object-fit: cover; background: #E2E8F0; }
+        .perrito-info { padding: 1rem; flex-grow: 1; display: flex; flex-direction: column; }
+        .perrito-name { font-weight: 600; color: var(--secondary); margin-bottom: 0.25rem; }
+        .perrito-story { font-size: 0.85rem; color: var(--text-light); flex-grow: 1; margin-bottom: 0.5rem; }
+        .perrito-status { 
+            align-self: flex-start;
+            font-size: 0.75rem; font-weight: 600; 
+            padding: 0.2rem 0.5rem; border-radius: 20px; 
+            background: rgba(255,210,63,0.2); color: #8a6d1b; 
+        }
+
+        /* === FAQ === */
+        .faq-container { max-width: 800px; margin: 0 auto; }
+        .faq-item { margin-bottom: 1rem; }
+        .faq-question {
+            padding: 1.25rem; cursor: pointer; font-weight: 600; color: var(--secondary);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .faq-question::after { content: '+'; font-size: 1.5rem; font-weight: 300; transition: var(--transition); }
+        .faq-item.active .faq-question::after { transform: rotate(45deg); }
+        .faq-answer {
+            padding: 0 1.25rem; max-height: 0; overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            font-size: 0.95rem; color: var(--text-light);
+        }
+        .faq-item.active .faq-answer { padding: 0 1.25rem 1.25rem; max-height: 500px; }
+
+        /* === ALIADOS === */
+        .aliados-grid {
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+        .aliado-card { text-align: center; padding: 2rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+        .aliado-placeholder { width: 100px; height: 100px; background: rgba(0,78,137,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+
+        /* === FOOTER === */
+        footer {
+            background: var(--secondary);
+            color: var(--white);
+            padding: 3rem 1.5rem 1.5rem;
+            text-align: center;
+        }
+        .footer-container { 
+            max-width: 1200px; margin: 0 auto; 
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; text-align: left; margin-bottom: 2rem; 
+        }
+        .footer-col h3 { color: var(--accent); margin-bottom: 1rem; font-size: 1.1rem; }
+        .footer-col p, .footer-col a { font-size: 0.9rem; color: rgba(255,255,255,0.85); line-height: 1.8; }
+        .footer-col a:hover { color: var(--accent); }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.15); padding-top: 1.5rem; font-size: 0.85rem; color: rgba(255,255,255,0.7); }
+        
+        .whatsapp-float {
+            position: fixed; bottom: 24px; right: 24px;
+            background: #25D366; color: var(--white);
+            width: 56px; height: 56px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            z-index: 999; transition: var(--transition);
+        }
+        .whatsapp-float:hover { transform: scale(1.05); }
+
+        /* === MODALES === */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius);
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; font-size: 1.5rem; color: var(--text-light); cursor: pointer; }
+        .modal-title { font-size: 1.5rem; font-weight: 700; color: var(--secondary); margin-bottom: 0.5rem; }
+        .modal-subtitle { font-size: 0.95rem; color: var(--text-light); margin-bottom: 1.5rem; }
+        
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 0.4rem; color: var(--secondary); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 0.75rem; border: 1px solid #E2E8F0; border-radius: 8px; 
+            font-family: inherit; font-size: 0.95rem; transition: var(--transition);
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { 
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,107,53,0.15); 
+        }
+        .radio-group { display: flex; gap: 1rem; margin-bottom: 1rem; }
+        .radio-option { flex: 1; }
+        .radio-option input { display: none; }
+        .radio-option label {
+            display: block; padding: 0.75rem; text-align: center; 
+            border: 1px solid #E2E8F0; border-radius: 8px; 
+            cursor: pointer; font-size: 0.9rem; transition: var(--transition);
+        }
+        .radio-option input:checked + label { background: var(--primary); color: var(--white); border-color: var(--primary); }
+        
+        .modal-footer { margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; align-items: center; }
+        .modal-footer small { color: var(--text-light); font-size: 0.8rem; text-align: center; }
+        
+        .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+        .option-card {
+            background: var(--bg); border: 1px solid #E2E8F0; border-radius: 12px; 
+            padding: 1rem; text-align: center; cursor: pointer; transition: var(--transition);
+        }
+        .option-card:hover { border-color: var(--primary); background: rgba(255,107,53,0.05); }
+        .option-card.active { border-color: var(--primary); background: rgba(255,107,53,0.1); }
+        .option-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .option-title { font-weight: 600; color: var(--secondary); font-size: 0.9rem; }
+        .option-desc { font-size: 0.8rem; color: var(--text-light); margin-top: 0.25rem; }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 1024px) {
+            .planes-container { grid-template-columns: repeat(2, 1fr); }
+            .hero-container { grid-template-columns: 1fr; text-align: center; }
+            .hero-features { align-items: center; }
+            .feature { justify-content: center; }
+            .stats-container { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-toggle { display: flex; }
+            .hero-content h1 { font-size: 2rem; }
+            .planes-container { grid-template-columns: 1fr; }
+            .footer-container { grid-template-columns: 1fr; text-align: center; }
+            .aliados-grid { grid-template-columns: 1fr; }
+            .option-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <nav>
+            <a href="#hero" class="logo">
+                <img src="logo.svg" alt="dataDog Logo">
+                <span>dataDog</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#historia">Nuestra Historia</a></li>
+                <li><a href="#planes">Planes</a></li>
+                <li><a href="#perritos">Los Consentidos</a></li>
+                <li><a href="#faq">Preguntas</a></li>
+                <li><a href="#planes" class="btn-primary">¡Quiero mi Catálogo!</a></li>
+            </ul>
+            <div class="mobile-toggle" onclick="toggleMobileMenu()">
+                <span></span><span></span><span></span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero -->
+    <section id="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1>Catálogos <span>Independientes</span> & <span>Solidarios</span></h1>
+                <p>Catálogos Digitales que Impulsan tu Negocio y Alimentan Huellitas</p>
+                <div class="hero-features">
+                    <div class="feature">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        </div>
+                        <div class="feature-text">
+                            <strong>Mi Catálogo Sincronizado con Sheets</strong>
+                            <span>Editas desde Google Sheets sin código</span>
+                        </div>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        </div>
+                        <div class="feature-text">
+                            <strong>Tu aporte se transforma</strong>
+                            <span>En alimento para 18 perritos</span>
+                        </div>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                        </div>
+                        <div class="feature-text">
+                            <strong>Fotos reales de los consentidos</strong>
+                            <span>18 huellitas alimentadas</span>
+                        </div>
+                    </div>
+                </div>
+                <a href="#planes" class="btn-primary" style="font-size: 1.1rem; padding: 1rem 2rem;">
+                    ¡Quiero mi Catálogo y Ayudar! 
+                </a>
+            </div>
+            <div class="terminal-wrapper">
+                <div class="terminal-header">
+                    <div class="terminal-dot dot-red"></div>
+                    <div class="terminal-dot dot-yellow"></div>
+                    <div class="terminal-dot dot-green"></div>
+                </div>
+                <div class="terminal-body" id="terminal-output">
+                    <!-- JS llenará esto -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats">
+        <div class="stats-container">
+            <div class="stat-item"><h3>18</h3><p>Consentidos alimentados</p></div>
+            <div class="stat-item"><h3>30kg</h3><p>Por bulto de alimento</p></div>
+            <div class="stat-item"><h3>100%</h3><p>Transparencia</p></div>
+            <div class="stat-item"><h3>∞</h3><p>Amor incondicional</p></div>
+        </div>
+    </section>
+
+    <!-- Historia (Teaser) -->
+    <section id="historia">
+        <div class="section-header">
+            <h2>¿Quién está detrás?</h2>
+        </div>
+        <div class="glass-card historia-card">
+            <p style="font-size: 1.2rem; margin-bottom: 1rem;"><strong>Todo empezó con 3 perritos y una pandemia</strong></p>
+            <div class="historia-text">
+                <p>Lo que comenzó como un acto de amor en medio de la adversidad, se convirtió en una misión de vida. Hoy, junto a mi esposa Katia, alimentamos a 18 consentidos que tienen reloj interno: siempre llegan a la misma hora. 🐾</p>
+            </div>
+            <span class="historia-author">— Fabián, Katia y los 18 consentidos</span>
+            <button class="btn-primary" onclick="openModal('modal-historia')">Conoce la historia completa</button>
+        </div>
+    </section>
+
+    <!-- Planes -->
+    <section id="planes">
+        <div class="section-header">
+            <h2>Planes Autogestionables</h2>
+            <p>Elige tu forma de ayudar<br><small>Sin costos ocultos, con total transparencia. 1 bulto de alimento (30 kg) ≈ $43 USD</small></p>
+        </div>
+
+        <div class="planes-container">
+            <!-- Plan 1 -->
+            <div class="glass-card plan-card">
+                <div>
+                    <h3 class="plan-title">Catálogo Esencial</h3>
+                    <div class="plan-price">1 Bulto (30 kg)</div>
+                    <p class="plan-impact">Impacto: Alimenta a 18 perritos por 3 días</p>
+                    <p class="plan-desc">Tu aporte va 100% a los perritos. El tiempo y el trabajo lo pongo yo con gusto.</p>
+                </div>
+                <div class="plan-footer">
+                    <p class="plan-features-preview">Hasta 20 productos, Conexión a Sheets, Soporte 3 meses...</p>
+                    <button class="btn-outline" onclick="openDetailModal('Catálogo Esencial')">Ver Detalles del Plan</button>
+                    <button class="btn-primary" onclick="openPlanModal('Catálogo Esencial', '1 Bulto (30 kg)')">Quiero este plan</button>
+                </div>
+            </div>
+
+            <!-- Plan 2 -->
+            <div class="glass-card plan-card featured">
+                <div class="plan-badge">MÁS SOLICITADO</div>
+                <div>
+                    <h3 class="plan-title">Catálogo Avanzado</h3>
+                    <div class="plan-price">1 Bulto + $80 USD</div>
+                    <p class="plan-impact">Impacto: Alimenta a 18 perritos por 3 días</p>
+                    <p class="plan-desc">Transparencia total: El bulto es íntegro para los perritos. Los $80 son compensación justa por diseño personalizado.</p>
+                </div>
+                <div class="plan-footer">
+                    <p class="plan-features-preview">Diseño personalizado, Filtros dinámicos, Buscador, Soporte 3 meses...</p>
+                    <button class="btn-outline" onclick="openDetailModal('Catálogo Avanzado')">Ver Detalles del Plan</button>
+                    <button class="btn-primary" onclick="openPlanModal('Catálogo Avanzado', '1 Bulto + $80 USD')">Quiero este plan</button>
+                </div>
+            </div>
+
+            <!-- Plan 3 -->
+            <div class="glass-card plan-card">
+                <div>
+                    <h3 class="plan-title">Catálogo Premium</h3>
+                    <div class="plan-price">1 Bulto + $150 USD</div>
+                    <p class="plan-impact">Impacto: Alimenta a 18 perritos por 3 días</p>
+                    <p class="plan-desc">Transparencia total: El bulto es íntegro para los perritos. Los $150 reconocen el trabajo de crear un catálogo 100% exclusivo.</p>
+                </div>
+                <div class="plan-footer">
+                    <p class="plan-features-preview">Diseño 100% exclusivo, Panel de métricas, Portafolio público...</p>
+                    <button class="btn-outline" onclick="openDetailModal('Catálogo Premium')">Ver Detalles del Plan</button>
+                    <button class="btn-primary" onclick="openPlanModal('Catálogo Premium', '1 Bulto + $150 USD')">Quiero este plan</button>
+                </div>
+            </div>
+
+            <!-- Plan 4: AI -->
+            <div class="glass-card plan-card featured">
+                <div class="plan-badge">NUEVO</div>
+                <div>
+                    <h3 class="plan-title">Automatización Business AI</h3>
+                    <div class="plan-price">1 Bulto + $250 USD</div>
+                    <p class="plan-impact">Mientras la IA trabaja, 18 corazones duermen tranquilos con la panza llena por 3 días</p>
+                    <p class="plan-desc">Catálogo inteligente con IA que genera automáticamente descripciones, categoriza productos y optimiza tu presencia.</p>
+                </div>
+                <div class="plan-footer">
+                    <p class="plan-features-preview">IA generativa, Categorización automática, Chatbot, SEO automático...</p>
+                    <button class="btn-outline" onclick="openDetailModal('Automatización Business AI')">Ver Detalles del Plan</button>
+                    <button class="btn-primary" onclick="openPlanModal('Automatización Business AI', '1 Bulto + $250 USD')">Quiero este plan</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Perritos -->
+    <section id="perritos">
+        <div class="section-header">
+            <h2>Acción Social Activa</h2>
+            <p>Nuestros 18 Consentidos<br><small>Conoce a las huellitas que mantenemos activamente entre rescatados directos y los comunitarios que alimentamos en Quito.</small></p>
+        </div>
+        <div class="perritos-grid" id="perritosGrid">
+            <!-- Se llenará dinámicamente -->
+            <div class="glass-card perrito-card" style="text-align:center; padding:2rem;">
+                <p style="color:var(--text-light);">Cargando huellitas desde Google Sheets...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+        <div class="faq-container">
+            <div class="section-header">
+                <h2>Preguntas Frecuentes</h2>
+                <p>¿Tienes dudas? Aquí las resolvemos</p>
+            </div>
+            
+            <div class="glass-card faq-item">
+                <div class="faq-question">¿Qué pasa si mi producto se agota o cambia de precio?</div>
+                <div class="faq-answer">Lo cambias directamente en tu Google Sheets y el catálogo se actualiza automáticamente. ¡Así de simple! No necesitas tocar código ni contactar a soporte.</div>
+            </div>
+
+            <div class="glass-card faq-item">
+                <div class="faq-question">¿El catálogo tiene pasarela de pagos?</div>
+                <div class="faq-answer">No, y es a propósito. El cierre de venta es directo por WhatsApp, lo cual es ideal para el comercio conversacional en Ecuador. Tú mantienes el control total de la negociación.</div>
+            </div>
+
+            <div class="glass-card faq-item">
+                <div class="faq-question">¿Puedo donar dinero en lugar de cargar bultos físicos?</div>
+                <div class="faq-answer">¡Sí! Si estás fuera de Quito o prefieres comodidad, puedes realizar tu aporte mediante transferencia bancaria. Cada bulto tiene un valor de referencia de $43 USD.</div>
+            </div>
+
+            <div class="glass-card faq-item">
+                <div class="faq-question">¿No sé usar Google Sheets, puedo igual contratar el servicio?</div>
+                <div class="faq-answer">¡Por supuesto! Te entregamos una plantilla exacta donde solo copias y pegas tus productos. Además, incluimos una capacitación de 15 minutos por videollamada para que domines todo.</div>
+            </div>
+
+            <div class="glass-card faq-item">
+                <div class="faq-question">¿Cuánto tiempo de soporte incluyen?</div>
+                <div class="faq-answer">Todos los planes incluyen soporte por WhatsApp durante 3 meses (6 meses en planes Premium y AI). Si algo falla técnicamente, lo arreglamos gratis. Tu catálogo es 100% tuyo y te damos las credenciales completas.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Aliados -->
+    <section id="aliados">
+        <div class="section-header">
+            <h2>Aliados que hacen esto posible</h2>
+            <p>Veterinarias y negocios con corazón 🐾</p>
+        </div>
+        <div class="aliados-grid">
+            <div class="glass-card aliado-card">
+                <div class="aliado-placeholder"></div>
+                <p>Espacio disponible para tu marca</p>
+                <button class="btn-secondary" onclick="openModal('modal-aliados')">Ser Aliado</button>
+            </div>
+            <div class="glass-card aliado-card">
+                <div class="aliado-placeholder"></div>
+                <p>Espacio disponible para tu marca</p>
+                <button class="btn-secondary" onclick="openModal('modal-aliados')">Ser Aliado</button>
+            </div>
+        </div>
+        <p style="text-align: center; color: var(--text-light);">¿Tu veterinaria o negocio quiere ser parte del cambio?</p>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>dataDog</h3>
+                <p>Catálogos independientes y transparentes diseñados para empoderar comercios locales y resguardar la vida animal en Quito.</p>
+                <p style="margin-top: 1rem;"><strong>18 huellitas alimentadas mensualmente</strong></p>
+            </div>
+            <div class="footer-col">
+                <h3>Enlaces Rápidos</h3>
+                <ul>
+                    <li><a href="#hero">Inicio</a></li>
+                    <li><a href="#planes">Planes</a></li>
+                    <li><a href="#perritos">Nuestros Consentidos</a></li>
+                    <li><a href="#faq">Preguntas Frecuentes</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Contacto</h3>
+                <p>📍 Quito, Ecuador</p>
+                <p> WhatsApp: +593 98 475 6883</p>
+                <p>✉️ Respuesta en menos de 24 horas</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 dataDog. Desarrollado con ❤️ por Fabián & Katia para cambiar vidas.</p>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Float -->
+    <a href="https://wa.me/593984756883?text=Hola%20Fabi%C3%A1n!%20Vi%20tu%20web%20de%20dataDog%20y%20me%20interesa%20un%20cat%C3%A1logo%20%F0%9F%90%BE" class="whatsapp-float" title="Contáctanos por WhatsApp">💬</a>
+
+    <!-- MODALES -->
+    
+    <!-- Modal Plan -->
+    <div id="modal-plan" class="modal-overlay" onclick="closeModal(event, 'modal-plan')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModalById('modal-plan')">&times;</button>
+            <h2 class="modal-title">Estás a un paso 🐾</h2>
+            <p class="modal-subtitle" id="modal-plan-subtitle">Transforma tu negocio y alimenta huellitas</p>
+            
+            <div class="form-group">
+                <label>Plan seleccionado</label>
+                <input type="text" id="input-plan-name" readonly style="background: #f1f5f9;">
+            </div>
+            <div class="form-group">
+                <label>Tu aporte</label>
+                <input type="text" id="input-plan-price" readonly style="background: #f1f5f9;">
+            </div>
+
+            <div style="text-align: center; margin: 1rem 0;">
+                <button class="btn-secondary" onclick="openDetailModalFromPlan()">Ver detalle completo de este plan</button>
+            </div>
+
+            <div class="form-group">
+                <label>¿Cómo deseas realizar el aporte?</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="aporte" id="aporte-local" value="local" checked>
+                        <label for="aporte-local">Recolección Quito<br><small>Solo Plan Esencial</small></label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="aporte" id="aporte-transfer" value="transfer">
+                        <label for="aporte-transfer">Transferencia<br><small>Provincias y otros planes</small></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Tus datos para coordinar:</label>
+                <input type="text" id="input-nombre" placeholder="Nombre completo" style="margin-bottom: 0.5rem;">
+                <input type="tel" id="input-whatsapp" placeholder="WhatsApp de contacto" style="margin-bottom: 0.5rem;">
+                <textarea id="input-mensaje" rows="3" placeholder="¿Alguna duda o comentario adicional?"></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-primary" style="width: 100%;" onclick="sendPlanWhatsApp()">Confirmar y coordinar por WhatsApp</button>
+                <small>Sin negociación — llegas sabiendo exactamente qué contratas.</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detalle (Para todos los planes) -->
+    <div id="modal-detalle" class="modal-overlay" onclick="closeModal(event, 'modal-detalle')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModalById('modal-detalle')">&times;</button>
+            <h2 class="modal-title" id="modal-detalle-title">Detalle completo</h2>
+            <div id="modal-detalle-content" style="color: var(--text-light); font-size: 0.95rem; line-height: 1.8; margin-bottom: 1.5rem; white-space: pre-line;">
+                <!-- Contenido dinámico -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModalById('modal-detalle')">Volver y confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ayuda -->
+    <div id="modal-ayuda" class="modal-overlay" onclick="closeModal(event, 'modal-ayuda')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModalById('modal-ayuda')">&times;</button>
+            <h2 class="modal-title">¡Cada gesto cuenta! 🐾</h2>
+            <p class="modal-subtitle">¿Cómo quieres ayudar a dataDog?<br>Elige la forma que más se adapte a ti</p>
+            
+            <div class="option-grid">
+                <div class="option-card" onclick="selectHelpOption(this, 'Donar bulto de alimento', '1 bulto (30 kg) ≈ $43 USD')">
+                    <div class="option-icon">📦</div>
+                    <div class="option-title">Donar bulto de alimento</div>
+                    <div class="option-desc">1 bulto (30 kg) ≈ $43 USD — alimenta al grupo por semanas</div>
+                </div>
+                <div class="option-card" onclick="selectHelpOption(this, 'Donar dinero', 'Cualquier monto ayuda')">
+                    <div class="option-icon">💸</div>
+                    <div class="option-title">Donar dinero</div>
+                    <div class="option-desc">Cualquier monto ayuda — coordinar por transferencia o efectivo</div>
+                </div>
+                <div class="option-card" onclick="selectHelpOption(this, 'Adoptar', 'Dale un hogar para siempre')">
+                    <div class="option-icon">🏠</div>
+                    <div class="option-title">Adoptar</div>
+                    <div class="option-desc">Dale un hogar para siempre — conversamos los detalles</div>
+                </div>
+                <div class="option-card" onclick="selectHelpOption(this, 'Apadrinar', 'Apóyalo mensualmente')">
+                    <div class="option-icon">🤝</div>
+                    <div class="option-title">Apadrinar</div>
+                    <div class="option-desc">Apóyalo mensualmente y recibe actualizaciones de su evolución</div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-primary" style="width: 100%;" onclick="sendHelpWhatsApp()">Contactar a Fabián por WhatsApp</button>
+                <small id="help-selection-text">Selecciona una opción para continuar</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Aliados -->
+    <div id="modal-aliados" class="modal-overlay" onclick="closeModal(event, 'modal-aliados')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModalById('modal-aliados')">&times;</button>
+            <h2 class="modal-title">Únete a la causa 🐾</h2>
+            <p class="modal-subtitle">Quiero ser Aliado de dataDog<br>Cuéntanos sobre ti y coordinamos la alianza</p>
+            
+            <div class="form-group">
+                <label>Tipo de negocio:</label>
+                <select id="aliado-tipo">
+                    <option value="Veterinaria">🏥 Veterinaria</option>
+                    <option value="Tienda de mascotas">🛒 Tienda de mascotas</option>
+                    <option value="Peluquería canina">✂️ Peluquería canina</option>
+                    <option value="Otro negocio"> Otro negocio</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Nombre del negocio:</label>
+                <input type="text" id="aliado-nombre" placeholder="Ej: Veterinaria San Francisco">
+            </div>
+            <div class="form-group">
+                <label>WhatsApp de contacto:</label>
+                <input type="tel" id="aliado-whatsapp" placeholder="+593 9...">
+            </div>
+            <div class="form-group">
+                <label>Breve descripción de la alianza que propones:</label>
+                <textarea id="aliado-mensaje" rows="3" placeholder="¿Cómo te gustaría colaborar?"></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-primary" style="width: 100%;" onclick="sendAliadoWhatsApp()">Coordinar alianza por WhatsApp</button>
+                <small>Te respondemos en menos de 24 horas para confirmar la alianza.</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Historia Completa -->
+    <div id="modal-historia" class="modal-overlay" onclick="closeModal(event, 'modal-historia')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModalById('modal-historia')">&times;</button>
+            <h2 class="modal-title">Nuestra Historia</h2>
+            <div style="color: var(--text-light); font-size: 0.95rem; line-height: 1.8;">
+                <p><strong>Todo empezó con 3 perritos y una pandemia</strong></p>
+                <p style="margin-top: 0.5rem;">En 2020, antes de que el mundo se detuviera, yo solo tenía 3 perritos. Pero cuando llegó la pandemia, muchas personas abandonaron a sus mascotas. Perros que habían vivido en casa, de repente estaban solos en la calle, siendo atacados por otros. No pude quedarme de brazos cruzados: empecé a adoptarlos de uno en uno, a esterilizarlos y vacunarlos. Llegué a tener 10.</p>
+                <p style="margin-top: 0.5rem;">Pero al salir a pasear con mi manada, veía algo que me partía el alma: perritos desnutridos que me miraban desde las esquinas. Empecé a salir con bolsas de comida extra. Lo que no esperaba es que ellos empezaran a seguirme hasta mi casa.</p>
+                <p style="margin-top: 0.5rem;">Hoy es una locura hermosa: tengo adoptados directos y comunitarios que vienen a comer. Mi esposa Katia me apoya en todo esto (la cuenta bancaria es de ella, yo solo soy el que carga los bultos 😄). Juntos creamos dataDog para que esta cadena de amor no se rompa.</p>
+                <p style="margin-top: 1rem; font-weight: 600; color: var(--primary);">— Fabián, Katia y los 18 consentidos 🐾</p>
+            </div>
+            <div class="modal-footer">
+                <a href="#planes" class="btn-primary" onclick="closeModalById('modal-historia')">Quiero ayudar</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === CONFIGURACIÓN SHEETS ===
+        // ️ IMPORTANTE: Pega aquí el ID de tu hoja original (no el pubhtml)
+        // Ejemplo: 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms
+        const SHEET_ID = "1C0fk3ZWVEnnVqNygSOuZ1AMTGdSdKuEUOsFlH5GMoVk"; // Reemplaza esto con tu ID
+        const SHEET_NAME = "Perritos"; // Nombre de la pestaña
+
+        // === TERMINAL ANIMATION ===
+        const terminalLines = [
+            { text: "> Conectando con Google Sheets...", type: "info" },
+            { text: "> Generando descripciones con IA...", type: "info" },
+            { text: "> Organizando categorías y precios...", type: "warn" },
+            { text: "> Renderizando interfaz responsiva...", type: "info" },
+            { text: "✅ ¡Catálogo listo! Tu negocio, automatizado.", type: "success" }
+        ];
+        const terminalOutput = document.getElementById('terminal-output');
+        let lineIndex = 0, charIndex = 0;
+        
+        function typeLine() {
+            if (lineIndex >= terminalLines.length) return;
+            const lineData = terminalLines[lineIndex];
+            let currentLine = document.querySelector('.typing-line');
+            if (!currentLine) {
+                currentLine = document.createElement('div');
+                currentLine.className = `terminal-line typing-line ${lineData.type}`;
+                terminalOutput.appendChild(currentLine);
+                charIndex = 0;
+            }
+            if (charIndex < lineData.text.length) {
+                currentLine.textContent = lineData.text.substring(0, charIndex + 1) + '█';
+                charIndex++;
+                setTimeout(typeLine, 40);
+            } else {
+                currentLine.textContent = lineData.text;
+                currentLine.classList.remove('typing-line');
+                lineIndex++;
+                setTimeout(typeLine, 400);
+            }
+        }
+        setTimeout(typeLine, 500);
+
+        // === MODALS ===
+        function openModal(id) { document.getElementById(id).classList.add('active'); document.body.style.overflow = 'hidden'; }
+        function closeModalById(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow = ''; }
+        function closeModal(event, id) { if (event.target === document.getElementById(id)) closeModalById(id); }
+
+        // === PLAN LOGIC ===
+        let selectedPlan = {};
+        function openPlanModal(name, price) {
+            selectedPlan = { name, price };
+            document.getElementById('input-plan-name').value = name;
+            document.getElementById('input-plan-price').value = price;
+            document.getElementById('modal-plan-subtitle').textContent = `Transforma tu negocio y alimenta huellitas con ${name}`;
+            openModal('modal-plan');
+        }
+
+        // Detalles de planes (Texto exacto solicitado)
+        const planDetails = {
+            'Catálogo Esencial': '¿Qué incluye?\n• Catálogo con hasta 20 productos o servicios\n• Diseño base limpio y funcional con plantilla estándar\n• Conexión a tu Google Sheets — editas tú solo, sin código\n• Botón de WhatsApp en cada producto para cerrar ventas\n• Diseño responsivo (celular y computadora)\n• Capacitación de 15 min por videollamada\n• Soporte por WhatsApp durante 3 meses\n\nLo que recibes al entregar:\n• Correo Gmail con el nombre de tu emprendimiento\n• Link de tu catálogo publicado gratis de por vida\n• Acceso a tu Google Sheets para cambios en tiempo real\n• El catálogo vive en un dominio gratuito de por vida.',
+            
+            'Catálogo Avanzado': '¿Qué incluye?\n• Productos ilimitados en tu catálogo\n• Diseño personalizado con tu paleta de colores e identidad de marca\n• Filtros por categorías dinámicos\n• Buscador en tiempo real\n• Conexión a tu Google Sheets — editas tú solo, sin código\n• Botón de WhatsApp en cada producto\n• Diseño responsivo (celular y computadora)\n• Capacitación de 15 min por videollamada\n• Soporte por WhatsApp durante 3 meses\n• Entrega en máximo 7 días hábiles\n\nLo que recibes al entregar:\n• Correo Gmail con el nombre de tu emprendimiento\n• Link de tu catálogo publicado gratis de por vida\n• Acceso a tu Google Sheets para cambios en tiempo real',
+            
+            'Catálogo Premium': '¿Qué incluye?\n• Productos ilimitados en tu catálogo\n• Diseño único y exclusivo — no es plantilla, es creado 100% para tu negocio\n• Filtros por categorías y buscador en tiempo real\n• Panel de métricas básicas (visitas y productos más vistos)\n• Apareces en el portafolio público de dataDog\n• Conexión a tu Google Sheets — editas tú solo, sin código\n• Botón de WhatsApp en cada producto\n• Diseño responsivo (celular y computadora)\n• Capacitación de 15 min por videollamada\n• Soporte prioritario por WhatsApp durante 6 meses\n• Acompañamiento personalizado post-entrega\n\nLo que recibes al entregar:\n• Correo Gmail con el nombre de tu emprendimiento\n• Link de tu catálogo publicado gratis de por vida\n• Acceso a tu Google Sheets para cambios en tiempo real',
+            
+            'Automatización Business AI': '¿Qué incluye?\n• Todo lo del Plan Premium\n• IA genera descripciones optimizadas automáticamente\n• Categorización inteligente automática\n• Recomendaciones de productos basadas en comportamiento\n• Chatbot básico integrado en WhatsApp\n• Reportes automáticos de productos más vistos\n• Optimización SEO automática\n• Entrega en 8 días hábiles\n• Soporte prioritario 6 meses\n• Capacitación extendida (30 min)\n\nLo que recibes al entregar:\n• Sistema automatizado, Acceso total, Soporte AI prioritario'
+        };
+
+        function openDetailModal(planName) {
+            document.getElementById('modal-detalle-title').textContent = `Detalle: ${planName}`;
+            document.getElementById('modal-detalle-content').textContent = planDetails[planName] || 'Detalles no disponibles';
+            openModal('modal-detalle');
+        }
+
+        function openDetailModalFromPlan() {
+            openDetailModal(selectedPlan.name);
+        }
+
+        function sendPlanWhatsApp() {
+            const nombre = document.getElementById('input-nombre').value || 'Cliente';
+            const whatsapp = document.getElementById('input-whatsapp').value || 'No proporcionado';
+            const mensaje = document.getElementById('input-mensaje').value || 'Sin mensaje';
+            const aporte = document.querySelector('input[name="aporte"]:checked').value === 'local' ? 'Recolección en Quito' : 'Transferencia';
+            const text = `Hola Fabián! Quiero contratar *${selectedPlan.name}* (${selectedPlan.price}) en dataDog 🐾%0A👤 Nombre: ${nombre}%0A📱 WhatsApp: ${whatsapp}%0A💳 Aporte: ${aporte}%0A📝 Mensaje: ${mensaje}`;
+            window.open(`https://wa.me/593984756883?text=${text}`, '_blank');
+            closeModalById('modal-plan');
+        }
+
+        // === HELP MODAL ===
+        let selectedHelp = null;
+        function selectHelpOption(el, title, desc) {
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            selectedHelp = { title, desc };
+            document.getElementById('help-selection-text').textContent = `Seleccionado: ${title}`;
+        }
+        function sendHelpWhatsApp() {
+            if (!selectedHelp) return alert('Por favor selecciona una opción de ayuda.');
+            const text = `Hola Fabián! Vi dataDog y quiero ayudar %0A💖 Opción: *${selectedHelp.title}*%0A${selectedHelp.desc}%0A¿Cómo procedemos?`;
+            window.open(`https://wa.me/593984756883?text=${text}`, '_blank');
+            closeModalById('modal-ayuda');
+        }
+
+        // === ALIADOS MODAL ===
+        function sendAliadoWhatsApp() {
+            const tipo = document.getElementById('aliado-tipo').value;
+            const nombre = document.getElementById('aliado-nombre').value || 'Negocio';
+            const whatsapp = document.getElementById('aliado-whatsapp').value || 'No proporcionado';
+            const mensaje = document.getElementById('aliado-mensaje').value || 'Sin mensaje';
+            const text = `Hola Fabián! Quiero ser Aliado de dataDog 🤝🐾%0A🏢 Tipo: ${tipo}%0A📛 Nombre: ${nombre}%0A📱 WhatsApp: ${whatsapp}%0A📝 Propuesta: ${mensaje}`;
+            window.open(`https://wa.me/593984756883?text=${text}`, '_blank');
+            closeModalById('modal-aliados');
+        }
+
+        // === FAQ ===
+        document.querySelectorAll('.faq-question').forEach(q => {
+            q.addEventListener('click', () => {
+                const item = q.parentElement;
+                document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+
+        // === MOBILE MENU ===
+        function toggleMobileMenu() {
+            const nav = document.querySelector('.nav-links');
+            nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+            nav.style.position = 'absolute'; nav.style.top = '70px'; nav.style.left = '0'; nav.style.right = '0';
+            nav.style.background = 'rgba(255,255,255,0.98)'; nav.style.padding = '1rem'; nav.style.boxShadow = '0 10px 30px rgba(0,0,0,0.1)';
+            nav.style.flexDirection = 'column';
+        }
+
+        // === LOAD PERRITOS ===
+        async function loadPerritos() {
+            const grid = document.getElementById('perritosGrid');
+            if (SHEET_ID === "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms") {
+                grid.innerHTML = '<p style="text-align:center; grid-column:1/-1; color:var(--text-light);">⚠️ Configura el ID de tu Google Sheet en el código para cargar los perritos.</p>';
+                return;
+            }
+            try {
+                const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+                const res = await fetch(url);
+                const text = await res.text();
+                const json = JSON.parse(text.substring(47).slice(0, -2));
+                
+                grid.innerHTML = '';
+                
+                // IMPORTANTE: Filtramos para saltar la fila 1 (encabezados)
+                const datosPerritos = json.table.rows.filter((row, index) => index > 0);
+                
+                if (datosPerritos.length === 0) {
+                    grid.innerHTML = '<p style="text-align:center; grid-column:1/-1;">No hay perritos registrados aún.</p>';
+                    return;
+                }
+
+                datosPerritos.forEach(row => {
+                    const c = row.c;
+                    const nombre = c[0]?.v || 'Consentido';
+                    const foto = c[1]?.v || 'https://placehold.co/400x300/FF6B35/white?text=🐾';
+                    const historia = c[2]?.v || '...';
+                    const estado = c[3]?.v || 'Activo';
+                    
+                    const card = document.createElement('div');
+                    card.className = 'glass-card perrito-card';
+                    card.innerHTML = `
+                        <img src="${foto}" alt="${nombre}" class="perrito-img" onerror="this.src='https://placehold.co/400x300/FF6B35/white?text=Sin+Foto'">
+                        <div class="perrito-info">
+                            <div class="perrito-name">${nombre}</div>
+                            <div class="perrito-story">${historia}</div>
+                            <span class="perrito-status">${estado}</span>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (e) {
+                console.error(e);
+                grid.innerHTML = '<p style="text-align:center; grid-column:1/-1; color:var(--text-light);">Error cargando perritos. Verifica permisos del Sheet.</p>';
+            }
+        }
+        window.addEventListener('DOMContentLoaded', loadPerritos);
+    </script>
+</body>
+</html>
